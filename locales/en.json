@@ -1780,6 +1780,7 @@
   "msg.services_memoire.ambiguous_person": "\"{ref}\" matches several people: {candidats} (specify the id or slug)",
   "msg.services_memoire.bad_date": "unreadable date \"{texte}\" (expected YYYY-MM-DD or ISO)",
   "msg.services_memoire.bad_scope": "unreadable scope \"{texte}\": expected <{tables}>:<id>",
+  "msg.services_memoire.bad_scope_person": "unreadable scope \"{texte}\": expected <{tables}>:<id> (to find a person's number: `{prog} person search`)",
   "msg.services_memoire.notes_reach_cut": "this key has a reach: notes about anything outside it are left out",
   "msg.services_memoire.caption_required": "--caption is required to create a topic",
   "msg.services_memoire.empty_alias": "empty alias",

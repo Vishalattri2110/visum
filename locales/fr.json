@@ -1780,6 +1780,7 @@
   "msg.services_memoire.ambiguous_person": "« {ref} » désigne plusieurs personnes : {candidats} (préciser l'id ou le slug)",
   "msg.services_memoire.bad_date": "date illisible « {texte} » (attendu AAAA-MM-JJ ou ISO)",
   "msg.services_memoire.bad_scope": "portée illisible « {texte} » : attendu <{tables}>:<id>",
+  "msg.services_memoire.bad_scope_person": "portée illisible « {texte} » : attendu <{tables}>:<id> (pour trouver le numéro d'une personne : `{prog} person search`)",
   "msg.services_memoire.notes_reach_cut": "cette clé a une portée : les notes sur ce qui est hors d'elle sont laissées de côté",
   "msg.services_memoire.caption_required": "--caption est requis pour créer un sujet",
   "msg.services_memoire.empty_alias": "alias vide",

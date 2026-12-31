@@ -2,6 +2,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -29,6 +30,42 @@ func TestConvertScopeToken(t *testing.T) {
 		}
 		if converted != c.want {
 			t.Errorf("%q: got %q, want %q", c.input, converted, c.want)
+		}
+	}
+}
+
+func TestBadScopeText(t *testing.T) {
+	tables := "person|case|topic|message|channel|attachment"
+	cases := []struct {
+		on    string
+		typed string
+	}{
+		{"personne:daniel-okafor", "person:daniel-okafor"},
+		{"dossier:1", "case:1"},
+		{"sujet:x", "topic:x"},
+		{"canal:4", "channel:4"},
+		{"piece:12", "attachment:12"},
+		{"nope:1", "nope:1"},
+		{"person", "person"},
+	}
+	for _, c := range cases {
+		en := badScopeText(mustCmdTranslator(t, "en"), c.on)
+		fr := badScopeText(mustCmdTranslator(t, "fr"), c.on)
+		person := c.on == "person" || strings.HasPrefix(c.on, "personne:")
+		hint := " (to find a person's number: `visum person search`)"
+		wantEn := "unreadable scope \"" + c.typed + "\": expected <" + tables + ">:<id>"
+		if person {
+			wantEn += hint
+		}
+		if en != wantEn {
+			t.Errorf("en %q: got %q, want %q", c.on, en, wantEn)
+		}
+		wantFr := "portée illisible « " + c.typed + " » : attendu <" + tables + ">:<id>"
+		if person {
+			wantFr += " (pour trouver le numéro d'une personne : `visum person search`)"
+		}
+		if fr != wantFr {
+			t.Errorf("fr %q: got %q, want %q", c.on, fr, wantFr)
 		}
 	}
 }

@@ -50,8 +50,7 @@ func noteListVerb(native nativeRead, v *leafValues, internal string, wantJSON bo
 	})
 	if err != nil {
 		if errors.Is(err, store.ErrInvalidScope) {
-			reason := native.rt.tr.T("msg.services_memoire.bad_scope", //nolint:misspell // internal message key
-				core.StringParam("texte", on), core.StringParam("tables", englishScopeTables())) //nolint:misspell // internal param names
+			reason := badScopeText(native.rt.tr, on)
 			return failUsage(native, internal, reason, wantJSON, stdout, stderr)
 		}
 		return failUsage(native, internal, err.Error(), wantJSON, stdout, stderr)
@@ -80,13 +79,30 @@ func noteListVerb(native nativeRead, v *leafValues, internal string, wantJSON bo
 func englishScopeTables() string {
 	names := make([]string, len(core.ScopeTables))
 	for i, table := range core.ScopeTables {
-		ref := core.ScopeRef(table, 0)
-		if i := strings.LastIndex(ref, ":"); i >= 0 {
-			ref = ref[:i]
-		}
-		names[i] = ref
+		names[i] = englishScopeName(table)
 	}
 	return strings.Join(names, "|")
+}
+
+func englishScopeName(table string) string {
+	ref := core.ScopeRef(table, 0)
+	if i := strings.LastIndex(ref, ":"); i >= 0 {
+		return ref[:i]
+	}
+	return ref
+}
+
+func badScopeText(tr *core.Translator, on string) string {
+	word, rest, found := strings.Cut(on, ":")
+	typed := on
+	if found {
+		typed = englishScopeName(word) + ":" + rest
+	}
+	key := "msg.services_memoire.bad_scope"
+	if word == "personne" || word == "person" { //nolint:misspell // internal scope word, translated at the boundary
+		key = "msg.services_memoire.bad_scope_person"
+	}
+	return tr.T(key, core.StringParam("texte", typed), core.StringParam("tables", englishScopeTables())) //nolint:misspell // internal param names
 }
 
 func logAddLeaf() verbDecl {

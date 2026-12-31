@@ -37,8 +37,7 @@ func noteAddVerb(native nativeRead, v *leafValues, internal string, wantJSON boo
 	on := v.pos(0)
 	table, id, err := core.ParseScopeRef(on)
 	if err != nil {
-		reason := native.rt.tr.T("msg.services_memoire.bad_scope", //nolint:misspell // internal message key
-			core.StringParam("texte", on), core.StringParam("tables", englishScopeTables())) //nolint:misspell // internal param names
+		reason := badScopeText(native.rt.tr, on)
 		return failUsage(native, internal, reason, wantJSON, stdout, stderr)
 	}
 	found, err := native.db.NoteTarget(context.Background(), table, id)
