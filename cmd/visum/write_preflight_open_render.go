@@ -42,6 +42,7 @@ func (r *preflightOpenRun) buildAndPersist(ctx context.Context, topic *store.Pre
 	if r.agendaPrep != nil {
 		modeRes.Mode = core.CalendarModeFor(modeRes.Mode, r.agendaPrep.Commitment.Required,
 			r.agendaPrep.Operation, r.agendaPrep.Event, tr)
+		modeRes.Mode = core.HoldPartialInvitees(modeRes.Mode, r.agendaPrep.Partial, tr)
 	}
 	refusals := core.CommitmentRefusals(core.CommitmentCheck{
 		Commitment: commitment, Mandate: modeRes.CommitmentMandate, Send: modeRes.Mode.Send,
@@ -352,7 +353,11 @@ func (r *preflightOpenRun) insertAndRender(ctx context.Context, in openRenderInp
 			core.StringParam("partie", tr.Name(core.CategoryKeys, "regles")), //nolint:misspell // catalogue param shared with Python
 			core.StringParam("erreur", traceErr.Error())))
 	}
+	requested := r.requestedNames(ctx, in.people)
 	data := r.buildOutputValue(pid, expiresAt, recipNames, in, outputMode, casesVal, core.PreflightAlertsOutputValue(in.alerts))
+	if len(requested) > 0 {
+		data.Object.Set("noms_demandes", core.ListValue(requested)) //nolint:misspell // internal key, translated at the boundary
+	}
 	return succeed(r.native, r.internal, data, r.warnings, r.wantJSON, r.stdout, r.stderr)
 }
 
